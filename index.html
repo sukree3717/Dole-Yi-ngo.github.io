@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ระบบบันทึกหลังสอน</title>
+<meta name="claude:search" content="ระบบบันทึกหลังการสอนสำหรับครู สกร. กรอกแบบฟอร์มบันทึกหลังสอน เห็นตัวอย่างเอกสาร A4 ทันที บันทึก ค้นหา ทำสำเนา ใส่ข้อคิดเห็นผู้บริหาร และดาวน์โหลดเป็น PDF, Word หรือ CSV. Post-teaching record form and log in purple, yellow and white.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0d29);--ink:light-dark(#2a123f,#f5edfc);--soft:light-dark(#665278,#c5b1d8);--line:light-dark(#cdbbdc,#58406f);--field:light-dark(#fff,#26143a);--tint:light-dark(#f6effb,#2b1741);--link:light-dark(#5b2391,#d9b8f7);--err:light-dark(#b3123b,#ff9db3);--pur:#5b2391;--deep:#401369;--yel:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"TH Sarabun New","Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+header{background:var(--pur);color:#fff;padding:22px max(4vw,16px) 0;border-bottom:8px solid var(--yel)}
+header h1{font-size:clamp(28px,4vw,38px);line-height:1.25}
+header p{color:#ecdffa}
+nav{display:flex;gap:4px;margin-top:16px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px 18px;min-height:44px;border-radius:8px 8px 0 0}
+nav a:hover{background:var(--deep)}
+nav a[aria-current]{background:var(--yel);color:#32104f}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--link);font-weight:600;cursor:pointer}
+button:hover{background:var(--tint)}
+button.main{background:var(--yel);border-color:var(--yel);color:#32104f}
+button.main:hover{background:#ffe066}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px var(--pur)}
+#note{padding:10px max(4vw,16px);background:var(--tint);font-weight:600}
+#write{display:grid;grid-template-columns:minmax(0,1fr)}
+form{padding:26px max(4vw,16px)}
+fieldset{border:0;padding:0;margin:0 0 30px}
+legend,h2{font-size:22px;font-weight:700;line-height:1.3;padding:0;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.g>*{grid-column:span 6}.s3{grid-column:span 3}.s2{grid-column:span 2}
+label{display:block;font-weight:600;margin-bottom:4px}
+input,select,textarea{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid light-dark(#9a80b0,#7d619a);border-radius:8px;background:var(--field)}
+textarea{resize:vertical;line-height:1.6}
+[aria-invalid=true]{border:2px solid var(--err)}
+[readonly]{background:var(--tint)}
+small{display:block;font-size:14px;color:var(--soft);margin-top:3px}
+small.e{color:var(--err);font-weight:600}
+.day{display:flex;gap:8px}.day input{flex:1}.day button{flex:none}
+.bar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-top:2px solid var(--pur);padding:12px 0}
+#state{flex:1 1 150px;font-size:15px;color:var(--soft)}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}.top h2{margin:0}
+#desk{background:var(--pur);color:#fff;padding:26px max(4vw,16px) 40px}
+#desk .top button{background:transparent;color:#fff;border-color:#c9a9e6}#desk .top button:hover{background:var(--deep)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+canvas{display:block;width:100%;max-width:720px;margin:0 auto 18px;background:#fff;box-shadow:0 6px 0 #32104f}
+@media(min-width:960px){#write{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form{padding-inline:max(4vw,16px) 32px}#desk{padding-inline:32px max(4vw,16px)}#view{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.page{padding:26px max(4vw,16px) 60px;max-width:1240px;margin:auto}
+.find{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.find div:first-child{grid-column:span 2}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 20px;padding:16px 0;border-top:1px solid var(--line);align-items:center}
+.row h3{font-size:18px;line-height:1.4;overflow-wrap:anywhere}.row p{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.row time{font-weight:700;color:var(--link)}
+.tag{display:inline-block;font-size:14px;font-weight:600;border-radius:5px;padding:1px 9px;background:var(--yel);color:#32104f}
+.tag.ok{background:var(--pur);color:#fff}
+.empty{background:var(--pur);color:#fff;border-bottom:8px solid var(--yel);padding:clamp(28px,6vw,64px);display:grid;gap:14px;justify-items:start}
+#me{max-width:760px;padding:0}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100vw - 32px);background:#32104f;color:#fff;border:2px solid var(--yel);border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center}
+#toast button{background:var(--yel);color:#32104f}
+dialog{border:0;border-top:8px solid var(--yel);border-radius:10px;background:var(--bg);color:var(--ink);max-width:440px;width:calc(100vw - 32px);padding:24px}
+dialog::backdrop{background:#200a35b3}dialog p{margin-bottom:18px}
+@media(max-width:640px){.s2:not(.k){grid-column:span 6}.s2.k{grid-column:span 2}.find{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}#state{flex-basis:100%}nav{gap:0}nav a{padding-inline:9px;font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+<h1>ระบบบันทึกหลังสอน</h1>
+<p id="org">สกร.ระดับอำเภอยี่งอ</p>
+<nav aria-label="เมนูหลัก"><a href="#write">เขียนบันทึก</a><a href="#records">บันทึกทั้งหมด <span id="count"></span></a><a href="#profile">ข้อมูลประจำตัว</a></nav>
+</header>
+<div id="note" role="status">กำลังเชื่อมต่อที่เก็บข้อมูล…</div>
+<main>
+<section id="write-view"><div id="write">
+<form id="form" novalidate autocomplete="off">
+<div class="top"><h2 id="ftitle">บันทึกใหม่</h2><button type="button" id="new">เริ่มฉบับใหม่</button></div>
+<fieldset><legend>รายวิชาและครั้งที่สอน</legend><div class="g">
+<div><label for="strand">ชื่อสาระ</label><input id="strand" list="strands" maxlength="80"><datalist id="strands"><option>ทักษะการเรียนรู้</option><option>ความรู้พื้นฐาน</option><option>การประกอบอาชีพ</option><option>ทักษะการดำเนินชีวิต</option><option>การพัฒนาสังคม</option></datalist></div>
+<div class="s3"><label for="subject">ชื่อรายวิชา</label><input id="subject" maxlength="80" aria-describedby="subject-e"><small class="e" id="subject-e"></small></div>
+<div class="s3"><label for="code">รหัสวิชา</label><input id="code" maxlength="20"></div>
+<div><label for="topic">เรื่อง</label><input id="topic" maxlength="250" aria-describedby="topic-e"><small class="e" id="topic-e"></small></div>
+<div class="s2 k"><label for="no">ครั้งที่</label><input id="no" maxlength="10" inputmode="numeric"></div>
+<div class="s2 k"><label for="level">ระดับ</label><select id="level"><option value="">ไม่ระบุ</option><option>ประถม</option><option>ม.ต้น</option><option>ม.ปลาย</option></select></div>
+<div class="s2 k"><label for="hours">ชั่วโมง</label><input id="hours" maxlength="5" inputmode="decimal"></div>
+</div></fieldset>
+<fieldset><legend>ผลหลังการสอน</legend><div class="g">
+<div><label for="r1">1. ผลการเรียนรู้ที่เกิดกับผู้เรียน</label><textarea id="r1" rows="4" maxlength="4000"></textarea></div>
+<div><label for="r2">2. ผลการใช้แผนการจัดการเรียนรู้</label><textarea id="r2" rows="4" maxlength="4000"></textarea></div>
+<div><label for="r3">3. ปัญหา/อุปสรรคหรือสิ่งที่ต้องการพัฒนา</label><textarea id="r3" rows="4" maxlength="4000"></textarea></div>
+<div><label for="r4">4. ข้อเสนอแนะ/วิธีการแก้ไข พัฒนา</label><textarea id="r4" rows="4" maxlength="4000"></textarea></div>
+</div></fieldset>
+<fieldset><legend>ผู้สอน</legend><div class="g">
+<div class="s3"><label for="tName">ชื่อ-สกุลผู้สอน</label><input id="tName" maxlength="80"></div>
+<div class="s3"><label for="tPos">ตำแหน่ง</label><input id="tPos" maxlength="80"></div>
+<div><label for="tDate">วันที่ลงชื่อ</label><div class="day"><input id="tDate" type="date"><button type="button" data-today="tDate">วันนี้</button></div><small id="tDate-t"></small></div>
+</div></fieldset>
+<fieldset><legend>ผู้บริหารหรือผู้ที่ได้รับมอบหมาย</legend><div class="g">
+<div><label for="comment">ข้อคิดเห็น</label><textarea id="comment" rows="3" maxlength="4000"></textarea><small id="lock" hidden>เฉพาะเจ้าของระบบและผู้แก้ไข (Editor) เท่านั้นที่ใส่ข้อคิดเห็นได้</small></div>
+<div class="s3"><label for="dName">ชื่อ-สกุล</label><input id="dName" maxlength="80"></div>
+<div class="s3"><label for="dPos">ตำแหน่ง</label><input id="dPos" maxlength="80"></div>
+<div><label for="dDate">วันที่ลงชื่อ</label><div class="day"><input id="dDate" type="date"><button type="button" data-today="dDate">วันนี้</button></div><small id="dDate-t"></small></div>
+</div></fieldset>
+<div class="bar"><span id="state" role="status"></span><button class="main" id="save" disabled>บันทึก</button></div>
+</form>
+<div id="desk"><div id="view"><div class="top"><h2>เอกสารที่จะได้</h2><div class="btns"><button type="button" id="pdf" class="dl" hidden>ดาวน์โหลด PDF</button><button type="button" id="word" class="dl" hidden>ดาวน์โหลด Word</button></div></div><div id="paper"></div></div></div>
+</div></section>
+<section id="records-view" class="page" hidden>
+<div class="top"><h2 id="ltitle">บันทึกทั้งหมด</h2><div class="btns"><button id="allpdf" class="dl" hidden>PDF ทุกฉบับที่แสดง</button><button id="csv" class="dl" hidden>ส่งออก CSV</button></div></div>
+<div class="find" id="find">
+<div><label for="q">ค้นหา</label><input id="q" type="search" placeholder="วิชา รหัส เรื่อง หรือชื่อผู้สอน"></div>
+<div><label for="flevel">ระดับ</label><select id="flevel"><option value="">ทุกระดับ</option><option>ประถม</option><option>ม.ต้น</option><option>ม.ปลาย</option></select></div>
+<div><label for="fstat">สถานะ</label><select id="fstat"><option value="">ทุกสถานะ</option><option value="wait">รอข้อคิดเห็น</option><option value="done">มีข้อคิดเห็นแล้ว</option></select></div>
+</div>
+<div id="list"></div><button id="more" hidden>แสดงเพิ่ม</button>
+</section>
+<section id="profile-view" class="page" hidden>
+<form id="me"><h2>ข้อมูลที่เติมให้ทุกครั้งที่เริ่มฉบับใหม่</h2><div class="g">
+<div class="s3"><label for="p-tName">ชื่อ-สกุลผู้สอน</label><input id="p-tName" maxlength="80"></div>
+<div class="s3"><label for="p-tPos">ตำแหน่งผู้สอน</label><input id="p-tPos" maxlength="80"></div>
+<div class="s3"><label for="p-level">ระดับที่สอนประจำ</label><select id="p-level"><option value="">ไม่ระบุ</option><option>ประถม</option><option>ม.ต้น</option><option>ม.ปลาย</option></select></div>
+<div class="s3"><label for="p-hours">จำนวนชั่วโมงต่อครั้ง</label><input id="p-hours" maxlength="5" inputmode="decimal"></div>
+<div class="s3"><label for="p-dName">ชื่อ-สกุลผู้บริหาร</label><input id="p-dName" maxlength="80"></div>
+<div class="s3"><label for="p-dPos">ตำแหน่งผู้บริหาร</label><input id="p-dPos" maxlength="80"></div>
+<div><button class="main" id="psave">บันทึกข้อมูลประจำตัว</button></div>
+</div></form>
+</section>
+</main>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">มีข้อความที่ยังไม่ได้บันทึก</h2><p>ถ้าเปิดฉบับอื่นตอนนี้ ข้อความที่แก้ไว้จะหายไป</p><div class="btns"><button id="ask-s" class="main">บันทึกก่อน</button><button id="ask-d">ทิ้งการแก้ไข</button><button id="ask-c">กลับไปเขียนต่อ</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>เลิกทำ</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const REC=['strand','subject','code','no','topic','level','hours','r1','r2','r3','r4','tName','tPos','tDate','dName','dPos'];
+const REV=['comment','dDate'],ALL=[...REC,...REV],PRO=['tName','tPos','level','hours','dName','dPos'];
+const MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+let profile={tName:'',tPos:'',level:'',hours:'',dName:'นางสาวรอฮานี อาแวกาจิ',dPos:'ผู้อำนวยการ สกร.ระดับอำเภอยี่งอ'};
+let db=null,dl=null,uid=null,mayReview=true,loaded=false,saving=false;
+let recs=new Map(),revs=new Map(),cur=null,base={},shown=60;
+const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const str=v=>v==null?'':String(v);
+const dparts=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(str(s));return m&&MON[m[2]-1]?[String(+m[3]),MON[m[2]-1],String(+m[1]+543)]:null};
+const dtext=s=>dparts(s)?.join(' ')||'';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,str(o?.[k])]));
+const full=id=>({...pick(recs.get(id),REC),...pick(revs.get(id),REV)});
+const blank=()=>({...pick({},ALL),...pick(profile,PRO)});
+const read=()=>pick(Object.fromEntries(ALL.map(k=>[k,$(k).value])),ALL);
+const diff=(v,ks)=>ks.filter(k=>v[k]!==base[k]);
+const dirty=()=>diff(read(),ALL).length>0;
+
+/* ---------- เอกสาร A4 (หน่วยเป็น pt) : วาดครั้งเดียว ใช้ทั้งตัวอย่างและ PDF ---------- */
+const W=595.3,H=841.9,L=71,R=524,SZ=10.9;let STEP=23;
+const mc=document.createElement('canvas').getContext('2d');
+const font=(s,b)=>`${b?700:400} ${s}px Sarabun,"TH Sarabun New",Tahoma,sans-serif`;
+const width=(t,s=SZ,b=false)=>{mc.font=font(s*10,b);return mc.measureText(t).width/10};
+const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
+const words=t=>seg?[...seg.segment(t)].map(x=>x.segment):t.split(/(\s+)/);
+function wrap(text,w,first=w,b=false){
+  const out=[];
+  for(const para of str(text).replace(/\s+$/,'').split('\n')){
+    let line='';const lim=()=>out.length?w:first;
+    for(const x of words(para)){
+      if(width(line+x,SZ,b)<=lim()){line+=x;continue}
+      if(line.trim()){out.push(line.trimEnd());line=''}
+      if(width(x,SZ,b)<=lim()){line=x.trimStart();continue}
+      for(const c of x){if(width(line+c,SZ,b)>lim()){out.push(line);line=''}line+=c}
+    }
+    out.push(line.trimEnd());
+  }
+  return out.length===1&&!out[0]?[]:out;
+}
+/* ฟอร์มจบในหน้าเดียว: ถ้าข้อความยาวจะลดระยะบรรทัดลงก่อนขึ้นหน้าใหม่ */
+function layout(v){for(const s of[23,22,21,20,19]){STEP=s;const p=compose(v);if(p.length===1)return p}STEP=23;return compose(v)}
+function compose(v){
+  const pages=[[]];let y=68;
+  const p=()=>pages[pages.length-1];
+  const room=h=>{if(y+h>785){pages.push([]);y=68}};
+  const T=(s,x,o={})=>p().push({s,x,y,z:SZ,...o});
+  const D=(a,b)=>p().push({a,b,y:y+2.2});
+  T('บันทึกหลังสอน',W/2,{z:13.2,b:1,c:1});y=112;
+  const fields=(fs,end=R)=>{
+    const lw=fs.map(f=>width(f[0],SZ,true)),tail=fs.map(f=>f[2]?width(f[2],SZ,true):0),need=fs.map(f=>width(f[1])+8);
+    const free=end-L-lw.reduce((a,b)=>a+b,0)-tail.reduce((a,b)=>a+b,0),sum=need.reduce((a,b)=>a+b,0);
+    let x=L;
+    fs.forEach((f,i)=>{
+      const min=fs.map(g=>g[3]*free),fits=need.every((n,j)=>n<=min[j]);
+      const w=fits?min[i]:sum<=free?need[i]+(free-sum)*f[3]:free*need[i]/sum;
+      T(f[0],x,{b:1});x+=lw[i];D(x+1,x+w-1);
+      const z=Math.min(SZ,SZ*(w-4)/Math.max(1,need[i]-8));
+      if(f[1])T(f[1],x+w/2,{c:1,z});
+      x+=w;if(f[2]){T(f[2],x,{b:1});x+=tail[i]}
+    });
+  };
+  fields([['ชื่อสาระ',v.strand,'',.35],['ชื่อรายวิชา',v.subject,'',.38],['รหัสวิชา',v.code,'',.27]]);y+=20.7;
+  const h1=width('ครั้งที่',SZ,true),h2=width('เรื่อง',SZ,true),nw=Math.max(50,width(v.no)+8),tx=L+h1+nw+h2;
+  T('ครั้งที่',L,{b:1});D(L+h1+1,L+h1+nw-1);T(v.no,L+h1+nw/2,{c:1});T('เรื่อง',L+h1+nw,{b:1});
+  const tl=wrap(v.topic,R-L-6,R-tx-6);
+  (tl.length?tl:['']).forEach((s,i)=>{if(i)y+=20.7;D(i?L:tx+1,R);T(s,(i?L:tx)+4)});y+=20.7;
+  fields([['ระดับ',v.level,'',.55],['จำนวน',v.hours,'ชั่วโมง',.45]],330);y+=STEP;
+  const lines=(t,n)=>{const a=wrap(t,R-L-6);while(a.length<n)a.push('');for(const s of a){room(0);D(L,R);T(s,L+3);y+=STEP}};
+  [['1. ผลการเรียนรู้ที่เกิดกับผู้เรียน',v.r1,2],['2. ผลการใช้แผนการจัดการเรียนรู้',v.r2,2],['3. ปัญหา/อุปสรรคหรือสิ่งที่ต้องการพัฒนา',v.r3,3],['4. ข้อเสนอแนะ/วิธีการแก้ไข พัฒนา',v.r4,2]].forEach(([h,t,n])=>{room(STEP);T(h,L);y+=STEP;lines(t,n)});
+  const sign=(name,pos,date,who)=>{
+    if(y>70)y+=STEP;room(STEP*3);const cx=435,a=345;T('ลงชื่อ',a);const e=who?R-width(who):R;D(a+width('ลงชื่อ')+1,e-1);if(who)T(who,e);y+=STEP;
+    if(name)T(`( ${name} )`,cx,{c:1});else{T('(',cx-62);T(')',cx+62)}y+=STEP;
+    const ps='ตำแหน่ง'+pos,pw=width(ps);if(pos)T(ps,Math.min(cx,R-pw/2),{c:1});else T(ps,352);y+=STEP;
+    const d=dparts(date)||['','',''];let x=cx-75;
+    [42,62,42].forEach((w,i)=>{D(x,x+w);if(d[i])T(d[i],x+w/2,{c:1});x+=w;if(i<2){T('/',x);x+=5}});y+=STEP;
+  };
+  sign(v.tName,v.tPos,v.tDate,'ผู้สอน');
+  room(STEP);T('ข้อคิดเห็นของผู้บริหาร/หรือผู้ที่ได้รับมอบหมาย',L);y+=STEP;lines(v.comment,2);
+  sign(v.dName,v.dPos,v.dDate,'');
+  return pages;
+}
+function paint(page,k,c=document.createElement('canvas')){
+  c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(k,k);g.fillStyle='#000';g.strokeStyle='#555';g.lineWidth=.8;g.lineCap='round';g.setLineDash([.01,2.3]);
+  for(const o of page){
+    if('a' in o){g.beginPath();g.moveTo(o.a,o.y);g.lineTo(o.b,o.y);g.stroke()}
+    else if(o.s){g.font=font(o.z,o.b);g.textAlign=o.c?'center':'left';g.fillText(o.s,o.x,o.y)}
+  }
+  return c;
+}
+const fonts=Promise.race([Promise.all([400,700].map(w=>document.fonts.load(`${w} 16px Sarabun`,'กขabc12'))).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
+let raf=0;
+const preview=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+  const ps=layout(read()),box=$('paper');
+  while(box.children.length>ps.length)box.lastChild.remove();
+  ps.forEach((p,i)=>{let c=box.children[i];if(!c){c=document.createElement('canvas');c.setAttribute('role','img');box.append(c)}c.setAttribute('aria-label',`ตัวอย่างเอกสาร หน้า ${i+1} จาก ${ps.length}`);paint(p,2,c)});
+})};
+
+async function makePdf(vs){
+  await fonts;const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,...b)=>{off[n]=len;put(n+' 0 obj\n');b.forEach(put);put('\nendobj\n')};
+  put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  const kids=[];let n=3;const tmp=document.createElement('canvas');
+  for(const v of vs)for(const pg of layout(v)){
+    paint(pg,200/72,tmp);
+    const blob=await new Promise(r=>tmp.toBlob(r,'image/jpeg',.9)),jpg=new Uint8Array(await blob.arrayBuffer());
+    const c=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;kids.push(n+' 0 R');
+    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents ${n+1} 0 R/Resources<</XObject<</I ${n+2} 0 R>>>>>>`);
+    obj(n+1,`<</Length ${c.length}>>stream\n${c}\nendstream`);
+    obj(n+2,`<</Type/XObject/Subtype/Image/Width ${tmp.width}/Height ${tmp.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`,jpg,'\nendstream');n+=3;
+  }
+  obj(2,`<</Type/Pages/Count ${kids.length}/Kids[${kids.join(' ')}]>>`);
+  const x=len;put(`xref\n0 ${n}\n0000000000 65535 f \n`);for(let i=1;i<n;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+let lib;
+const loadDocx=()=>lib||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';s.onload=()=>ok(window.docx);s.onerror=()=>{lib=null;s.remove();no({code:'lib'})};document.head.append(s)});
+async function makeWord(v){
+  const d=await loadDocx();await fonts;layout(v);const LN=Math.round(STEP*19.1);
+  const {Paragraph:P,TextRun,TabStopType:TT,LeaderType:LT,AlignmentType:AT}=d,E=9060;
+  const r=(text,o={})=>new TextRun({text,...o}),u=(text,o={})=>new TextRun({text,underline:{type:'dotted'},...o});
+  const dot=p=>({type:TT.RIGHT,position:p,leader:LT.DOT}),tab=()=>new TextRun({text:'\t'});
+  const para=(children,o={})=>new P({children,...o});
+  const row=(fs)=>para(fs.flatMap(([l,t])=>[r(l,{bold:true}),u(t?` ${t} `:''),...(l==='ชั่วโมง'?[]:[tab()])]),{tabStops:fs.map(f=>f[2]).filter(Boolean).map(dot)});
+  const body=(t,n)=>{const a=str(t).trimEnd().split('\n').filter((x,i,q)=>x||q.length>1),used=wrap(t,R-L-6).length,o=[];
+    for(const s of a)o.push(para([u(s),tab()],{tabStops:[dot(E)]}));
+    for(let i=used;i<n;i++)o.push(para([tab()],{tabStops:[dot(E)]}));return o};
+  const at={indent:{left:4900},alignment:AT.CENTER,keepNext:true};
+  const sign=(n,p,dt,w)=>{const q=dparts(dt);return[para([r('ลงชื่อ....................................'+w)],{...at,spacing:{before:LN,line:LN,lineRule:'exact'}}),para([r(n?`( ${n} )`:'(                                              )')],at),para([r('ตำแหน่ง'+p)],at),para([r(q?q.join(' / '):'............/................/............')],{...at,keepNext:false})]};
+  const fit=(a,z)=>{const n=a.map(([l,t])=>(width(l,SZ,true)+width(t)+14)*E/(R-L)),s=n.reduce((x,y)=>x+y,0),ex=Math.max(0,z-s)/a.length;let x=0;return a.map(([l,t],i)=>[l,t,Math.min(z,Math.round(x+=n[i]+ex))])};
+  const doc=new d.Document({styles:{default:{document:{run:{font:'TH SarabunPSK',size:32},paragraph:{spacing:{line:LN,lineRule:'exact',after:0}}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1418,right:1418}}},children:[
+    para([r('บันทึกหลังสอน',{bold:true,size:36})],{alignment:AT.CENTER,spacing:{after:390,line:LN,lineRule:'exact'}}),
+    row(fit([['ชื่อสาระ',v.strand],['ชื่อรายวิชา',v.subject],['รหัสวิชา',v.code]],E)),
+    row(fit([['ครั้งที่',v.no]],1700).concat([['เรื่อง',v.topic,E]])),
+    row([['ระดับ',v.level,2600],['จำนวน',v.hours,4300],['ชั่วโมง','']]),
+    ...[['1. ผลการเรียนรู้ที่เกิดกับผู้เรียน',v.r1,2],['2. ผลการใช้แผนการจัดการเรียนรู้',v.r2,2],['3. ปัญหา/อุปสรรคหรือสิ่งที่ต้องการพัฒนา',v.r3,3],['4. ข้อเสนอแนะ/วิธีการแก้ไข พัฒนา',v.r4,2]].flatMap(([h,t,n])=>[para([r(h)],{keepNext:true}),...body(t,n)]),
+    ...sign(v.tName,v.tPos,v.tDate,'ผู้สอน'),
+    para([r('ข้อคิดเห็นของผู้บริหาร/หรือผู้ที่ได้รับมอบหมาย')],{keepNext:true}),...body(v.comment,2),
+    ...sign(v.dName,v.dPos,v.dDate,'')]}]});
+  return d.Packer.toBlob(doc);
+}
+const fname=(v,e)=>['บันทึกหลังสอน',v.code||v.subject,v.no&&'ครั้งที่ '+v.no].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g,'-')+e;
+async function give(btn,name,make){
+  if(!dl)return;const all=[...document.querySelectorAll('.dl')];all.forEach(b=>b.disabled=true);const t=btn.textContent;btn.textContent='กำลังสร้างไฟล์…';
+  try{await dl.save({filename:name,data:await make()});toast('ส่งไฟล์ให้ดาวน์โหลดแล้ว')}
+  catch(e){const m={declined:'ยกเลิกการดาวน์โหลดแล้ว',rate_limited:'มีหน้าต่างดาวน์โหลดเปิดอยู่ รอสักครู่แล้วลองใหม่',host_unavailable:'แอปนี้บันทึกไฟล์ไม่ได้ กรุณาเปิดหน้านี้ในเบราว์เซอร์',lib:'โหลดตัวสร้างไฟล์ Word ไม่สำเร็จ ลองใหม่หรือใช้ PDF แทน'};toast(m[e?.code]||'สร้างไฟล์ไม่สำเร็จ กรุณาลองใหม่')}
+  finally{btn.textContent=t;all.forEach(b=>b.disabled=false)}
+}
+
+/* ---------- ฟอร์ม ---------- */
+let tt;
+function toast(m,undo){const b=$('toast'),u=b.querySelector('button');b.querySelector('span').textContent=m;u.hidden=!undo;u.onclick=()=>{b.hidden=true;undo?.()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?9000:4000)}
+const keep=()=>({id:cur,base,v:read()});
+window.claude?.hot?.snapshot?.(keep);
+function refresh(){
+  const v=read();
+  for(const k of['tDate','dDate'])$(k+'-t').textContent=dtext(v[k]);
+  $('ftitle').textContent=cur?'แก้ไขบันทึก':'บันทึกใหม่';
+  $('save').disabled=!db||!loaded||saving;$('save').textContent=saving?'กำลังบันทึก…':'บันทึก';
+  $('state').textContent=dirty()?'ยังไม่ได้บันทึก':cur?'บันทึกแล้ว':'';
+  for(const k of REV)$(k).readOnly=!mayReview;
+  $('lock').hidden=mayReview;document.querySelector('[data-today=dDate]').disabled=!mayReview;
+  preview();
+}
+const fill=v=>{for(const k of ALL)if($(k).value!==v[k]){if($(k).tagName==='SELECT'&&v[k]&&![...$(k).options].some(o=>o.value===v[k]))$(k).add(new Option(v[k]));$(k).value=v[k]}};
+const clearErr=()=>['subject','topic'].forEach(k=>{$(k).removeAttribute('aria-invalid');$(k+'-e').textContent=''});
+function load(id,v){cur=id;base=id?full(id):blank();fill(v||base);clearErr();local.set('draft',keep());refresh()}
+/* รับค่าที่คนอื่นแก้ โดยไม่ทับช่องที่กำลังแก้อยู่ */
+function merge(){
+  if(!cur||saving||!recs.has(cur))return;
+  const now=full(cur),v=read(),out={};for(const k of ALL)out[k]=v[k]===base[k]?now[k]:v[k];
+  base=now;fill(out);refresh();
+}
+async function save(){
+  const v=read();clearErr();
+  const bad=[['subject','กรอกชื่อรายวิชาก่อนบันทึก'],['topic','กรอกเรื่องที่สอนก่อนบันทึก']].filter(([k,m])=>{if(v[k].trim())return false;$(k).setAttribute('aria-invalid','true');$(k+'-e').textContent=m;return true});
+  if(bad.length){location.hash='write';show();$(bad[0][0]).focus();return false}
+  if(!db||!loaded||saving)return false;
+  saving=true;refresh();
+  try{
+    const isNew=!cur||!recs.has(cur),ref=cur?db.doc('records/'+cur):db.collection('records').doc(),id=ref.id,t=Date.now();
+    if(isNew){const d={...pick(v,REC),created:t,updated:t};await ref.set(d);recs.set(id,d);cur=id;for(const k of REC)base[k]=v[k]}
+    else{const ks=diff(v,REC);if(ks.length){const d={...pick(v,ks),updated:t};await ref.update(d);recs.set(id,{...recs.get(id),...d});for(const k of ks)base[k]=v[k]}}
+    if(mayReview){const ks=isNew?REV.filter(k=>v[k]):diff(v,REV);if(ks.length){const d=pick(v,REV);await db.doc('reviews/'+id).set(d);revs.set(id,d)}for(const k of REV)base[k]=v[k]}
+    toast('บันทึกเรียบร้อยแล้ว');return true;
+  }catch(e){
+    toast(e?.code==='quota_exceeded'?'พื้นที่เก็บข้อมูลเต็ม กรุณาลบบันทึกเก่าก่อน':e?.code==='invalid_argument'?'บันทึกไม่ได้ บัญชีนี้อาจไม่มีสิทธิ์แก้ไข':'บันทึกไม่สำเร็จ ข้อความยังอยู่ในฟอร์ม กรุณาลองใหม่');return false;
+  }finally{saving=false;local.set('draft',keep());refresh();list()}
+}
+let next=null;
+function leave(fn){if(dirty()){next=fn;$('ask').showModal()}else fn()}
+const go=(id,v)=>leave(()=>{load(id,v);if(location.hash==='#write')scrollTo(0,0);else location.hash='write'});
+$('ask-s').onclick=async()=>{$('ask').close();if(await save())next?.()};
+$('ask-d').onclick=()=>{$('ask').close();next?.()};
+$('ask-c').onclick=()=>$('ask').close();
+$('form').addEventListener('submit',e=>{e.preventDefault();save()});
+$('form').addEventListener('input',()=>{local.set('draft',keep());refresh()});
+$('form').addEventListener('click',e=>{const k=e.target.dataset?.today;if(k){$(k).value=today();local.set('draft',keep());refresh()}});
+$('new').onclick=()=>go(null);
+$('pdf').onclick=e=>{const v=read();give(e.currentTarget,fname(v,'.pdf'),()=>makePdf([v]))};
+$('word').onclick=e=>{const v=read();give(e.currentTarget,fname(v,'.docx'),()=>makeWord(v))};
+
+/* ---------- รายการ ---------- */
+const done=id=>!!str(revs.get(id)?.comment).trim();
+function found(){
+  const q=$('q').value.trim().toLowerCase(),lv=$('flevel').value,st=$('fstat').value;
+  return[...recs.keys()].filter(id=>{const r=recs.get(id);return(!lv||r.level===lv)&&(!st||(st==='done')===done(id))&&(!q||[r.strand,r.subject,r.code,r.topic,r.tName].join(' ').toLowerCase().includes(q))})
+    .sort((a,b)=>{const x=recs.get(a),y=recs.get(b);return str(y.tDate).localeCompare(str(x.tDate))||(y.created||0)-(x.created||0)});
+}
+function list(){
+  $('count').textContent=recs.size?`(${recs.size})`:'';
+  const ids=found(),w=[...recs.keys()].filter(i=>!done(i)).length;
+  $('ltitle').textContent=recs.size?`บันทึกทั้งหมด ${recs.size} ฉบับ รอข้อคิดเห็น ${w} ฉบับ`:'บันทึกทั้งหมด';
+  $('find').hidden=!recs.size;for(const b of['csv','allpdf'])$(b).hidden=!dl||!ids.length;
+  $('more').hidden=ids.length<=shown;
+  $('list').innerHTML=!recs.size?(loaded?'<div class="empty"><h2>ยังไม่มีบันทึกหลังสอน</h2><p>เมื่อบันทึกฉบับแรกแล้ว จะค้นหา ทำสำเนา และดาวน์โหลดได้จากหน้านี้</p><button class="main" data-do="new">เขียนฉบับแรก</button></div>':'<p>ยังโหลดรายการไม่ได้</p>')
+    :!ids.length?'<p>ไม่พบบันทึกที่ตรงกับเงื่อนไข ลองเปลี่ยนคำค้นหรือตัวกรอง</p>'
+    :ids.slice(0,shown).map(id=>{const r=recs.get(id),i=esc(id);return`<div class="row"><time>${esc(dtext(r.tDate)||'ยังไม่ลงวันที่')}</time><div><h3>${esc(r.topic)}</h3><p>${esc([[r.code,r.subject].filter(Boolean).join(' '),r.no&&'ครั้งที่ '+r.no,r.level,r.hours&&r.hours+' ชั่วโมง',r.tName].filter(Boolean).join(' · '))}</p><span class="tag${done(id)?' ok':''}">${done(id)?'มีข้อคิดเห็นแล้ว':'รอข้อคิดเห็น'}</span></div><div class="btns"><button data-do="open" data-id="${i}">เปิด</button><button data-do="copy" data-id="${i}">ทำสำเนา</button><button data-do="del" data-id="${i}">ลบ</button></div></div>`}).join('');
+}
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,a=b.dataset.do;
+  if(a==='new')go(null);
+  if(a==='open'){if(id===cur)location.hash='write';else go(id)}
+  if(a==='copy')go(null,{...full(id),no:'',tDate:'',dDate:'',comment:''});
+  if(a==='del'){
+    const r=recs.get(id),v=revs.get(id);b.disabled=true;
+    try{await db.doc('records/'+id).delete();recs.delete(id);if(id===cur)load(null);list();
+      if(v&&mayReview)await db.doc('reviews/'+id).delete().catch(()=>{});
+      toast('ลบบันทึกแล้ว',async()=>{try{await db.doc('records/'+id).set({...r});recs.set(id,r);if(v&&mayReview){await db.doc('reviews/'+id).set({...v});revs.set(id,v)}list();toast('กู้คืนบันทึกแล้ว')}catch{toast('กู้คืนไม่สำเร็จ')}});
+    }catch{b.disabled=false;toast('ลบไม่สำเร็จ กรุณาลองใหม่')}
+  }
+});
+for(const k of['q','flevel','fstat'])$(k).addEventListener('input',()=>{shown=60;list()});
+$('more').onclick=()=>{shown+=60;list()};
+$('allpdf').onclick=e=>{const vs=found().map(full);give(e.currentTarget,`บันทึกหลังสอน ${vs.length} ฉบับ.pdf`,()=>makePdf(vs))};
+$('csv').onclick=e=>{
+  const H1=['วันที่','ชื่อสาระ','ชื่อรายวิชา','รหัสวิชา','ครั้งที่','เรื่อง','ระดับ','ชั่วโมง','ผลการเรียนรู้ที่เกิดกับผู้เรียน','ผลการใช้แผนการจัดการเรียนรู้','ปัญหา/อุปสรรค','ข้อเสนอแนะ/วิธีการแก้ไข','ผู้สอน','ตำแหน่ง','ข้อคิดเห็นผู้บริหาร'];
+  const c=s=>{s=str(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const rows=found().map(full).map(v=>[dtext(v.tDate),v.strand,v.subject,v.code,v.no,v.topic,v.level,v.hours,v.r1,v.r2,v.r3,v.r4,v.tName,v.tPos,v.comment]);
+  give(e.currentTarget,'บันทึกหลังสอน.csv',async()=>'\ufeff'+[H1,...rows].map(r=>r.map(c).join(',')).join('\r\n'));
+};
+
+/* ---------- ข้อมูลประจำตัว ---------- */
+const fillMe=()=>{for(const k of PRO)$('p-'+k).value=str(profile[k])};
+function useProfile(p){const clean=!cur&&!dirty();profile={...profile,...pick(p,PRO)};fillMe();if(clean)load(null)}
+$('me').addEventListener('submit',async e=>{
+  e.preventDefault();const p=Object.fromEntries(PRO.map(k=>[k,$('p-'+k).value.trim()]));$('psave').disabled=true;
+  try{if(db&&uid)await db.doc(`data/users/${uid}/profile`).set(p);local.set('profile',p);useProfile(p);toast(db&&uid?'บันทึกข้อมูลประจำตัวแล้ว':'จำข้อมูลไว้ในเครื่องนี้แล้ว')}
+  catch{toast('บันทึกไม่สำเร็จ กรุณาลองใหม่')}finally{$('psave').disabled=false}
+});
+
+function show(){
+  const h=['records','profile'].includes(location.hash.slice(1))?location.hash.slice(1):'write';
+  for(const k of['write','records','profile'])$(k+'-view').hidden=k!==h;
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h==='records')list();
+}
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+
+function start(d){
+  profile={...profile,...(local.get('profile')||{})};fillMe();
+  const s=d?.v?d:local.get('draft');
+  if(s?.v&&(s.id||ALL.some(k=>str(s.v[k])!==str(s.base?.[k])))){cur=s.id||null;base=pick(s.base,ALL);fill(pick(s.v,ALL))}else load(null);
+  show();refresh();list();fonts.then(preview);connect();
+}
+async function connect(){
+  const note=m=>{$('note').hidden=!m;$('note').textContent=m||''};
+  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  use('downloads').then(x=>{dl=x;for(const i of['pdf','word'])$(i).hidden=!x;list()});
+  const slow=setTimeout(()=>note('ยังติดต่อที่เก็บข้อมูลไม่ได้ ข้อความในฟอร์มยังอยู่ และจะบันทึกได้เมื่อเชื่อมต่อสำเร็จ'),10000);
+  const [d,user]=await Promise.all([use('db'),use('user')]);
+  if(!d){clearTimeout(slow);note('บันทึกเข้าระบบไม่ได้ในหน้านี้ กรุณาลงชื่อเข้าใช้ Claude แล้วเปิดใหม่ ระหว่างนี้ยังกรอกฟอร์มได้');return}
+  db=d;
+  if(user){
+    try{mayReview=(await user.canEdit())!==false}catch{}
+    try{uid=await user.id()}catch{}
+    if(uid)db.doc(`data/users/${uid}/profile`).get().then(s=>{if(s.exists)useProfile(s.data())}).catch(()=>{});
+  }
+  const ok={};
+  const sub=(name,set)=>db.collection(name).onSnapshot(s=>{
+    set(new Map(s.docs.map(x=>[x.id,x.data()])));
+    if(!s.metadata.fromCache)ok[name]=1;
+    if(ok.records&&ok.reviews&&!loaded){loaded=true;clearTimeout(slow);note('');if(cur&&!recs.has(cur)){cur=null;base=blank()}}
+    if(loaded)merge();list();refresh();
+  },()=>{clearTimeout(slow);loaded=false;refresh();note('การเชื่อมต่อที่เก็บข้อมูลหยุดลง คัดลอกข้อความที่ยังไม่ได้บันทึกไว้ แล้วเปิดหน้านี้ใหม่')});
+  sub('records',m=>recs=m);sub('reviews',m=>revs=m);
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
